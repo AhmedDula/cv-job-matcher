@@ -12,16 +12,23 @@ def fit_tfidf(texts):
                            token_pattern=r"(?u)\b[\w+#.]+\b").fit(texts)
 
 
+def skill_set(value):
+    """Parse a ';' separated skill list, dropping blanks ('' means no skills)."""
+    if not value:
+        return set()
+    return {s.strip().lower() for s in str(value).split(";") if s.strip()}
+
+
 def pair_features(tfidf, cv, job):
     """cv and job are dict-like rows. Returns a list in FEATURES order."""
     v = tfidf.transform([cv["text"], job["text"]])
     cos = float((v[0].multiply(v[1])).sum())  # rows are L2-normalised
-    cv_sk = set(cv["skills"].split(";")) if cv.get("skills") else extract_skills(cv["text"])
-    req, pref = set(job["required"].split(";")), set(job["preferred"].split(";"))
+    cv_sk = skill_set(cv.get("skills")) or extract_skills(cv["text"])
+    req, pref = skill_set(job.get("required")), skill_set(job.get("preferred"))
     union = cv_sk | req | pref
     return [
         cos,
-        len(cv_sk & req) / len(req),
+        len(cv_sk & req) / len(req) if req else 0.0,
         len(cv_sk & pref) / len(pref) if pref else 0.0,
         len(req - cv_sk),
         min(2.0, cv["years"] / max(1, job["min_years"])),
