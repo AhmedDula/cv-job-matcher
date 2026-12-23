@@ -4,6 +4,7 @@ import random
 from cvmatch.metrics import precision_at_k, ndcg_at_k
 from cvmatch.skills import extract_skills
 from cvmatch.data_gen import make_cvs, make_jobs
+from cvmatch.features import FEATURES, fit_tfidf, pair_features, skill_set
 
 
 def test_ndcg_perfect_and_worst():
@@ -24,3 +25,15 @@ def test_extract_skills():
 def test_data_shapes():
     rng = random.Random(0)
     assert len(make_cvs(10, rng)) == 10 and len(make_jobs(8, rng)) == 8
+
+
+def test_job_with_no_required_skills():
+    # A custom job with no detected skills has required="" — that is zero
+    # required skills, not one missing skill named "".
+    assert skill_set("") == set() and skill_set("Python; docker ;") == {"python", "docker"}
+    tfidf = fit_tfidf(["python developer with docker", "looking for a teammate"])
+    cv = {"text": "python developer with docker", "skills": "python;docker",
+          "years": 3, "education": "Bachelor"}
+    job = {"text": "looking for a teammate", "required": "", "preferred": "", "min_years": 2}
+    feats = dict(zip(FEATURES, pair_features(tfidf, cv, job)))
+    assert feats["req_coverage"] == 0.0 and feats["n_req_missing"] == 0
