@@ -4,6 +4,8 @@ import numpy as np
 
 def precision_at_k(rels, k, threshold=2):
     """rels: relevance of items in ranked order. Relevant means >= threshold."""
+    if k <= 0:
+        return 0.0
     top = np.asarray(rels)[:k]
     return float((top >= threshold).sum() / k)
 
