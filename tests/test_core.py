@@ -16,6 +16,12 @@ def test_precision():
     assert precision_at_k([3, 0, 2, 1], 4) == 0.5
 
 
+def test_precision_with_no_slots():
+    # k=0 means no ranked slots to judge: score 0 instead of dividing by zero.
+    assert precision_at_k([3, 2, 1], 0) == 0.0
+    assert precision_at_k([], 5) == 0.0
+
+
 def test_extract_skills():
     s = extract_skills("Built REST API in Python with Node.js and CSS")
     assert {"python", "node.js", "css", "rest api"} <= s
