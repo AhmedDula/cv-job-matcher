@@ -12,6 +12,12 @@ def test_ndcg_perfect_and_worst():
     assert ndcg_at_k([0, 1, 2, 3], 4) < 1.0
 
 
+def test_ndcg_with_no_slots():
+    # k=0 means no ranked slots to judge: score 0, same as precision_at_k.
+    assert ndcg_at_k([3, 2, 1], 0) == 0.0
+    assert ndcg_at_k([], 5) == 0.0
+
+
 def test_precision():
     assert precision_at_k([3, 0, 2, 1], 4) == 0.5
 
